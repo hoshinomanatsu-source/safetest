@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>身份认证信息补录</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    background: #eef1f5;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .wrap {
+    background: #fff;
+    width: 100%;
+    max-width: 520px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    overflow: hidden;
+  }
+  .lang-bar {
+    text-align: right;
+    padding: 12px 24px 12px;
+    background: #fff;
+  }
+  .lang-bar button {
+    border: 1px solid #0087ff;
+    background: #fff;
+    color: #0087ff;
+    border-radius: 4px;
+    padding: 0;
+    font-size: 13px;
+    cursor: pointer;
+    margin-left: 6px;
+    width: 72px;
+    height: 28px;
+    line-height: 26px;
+    white-space: nowrap;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  .lang-bar button.active { background: #0087ff; color: #fff; }
+
+  .head {
+    background: linear-gradient(135deg, #0087ff 0%, #0abee6 100%);
+    color: #fff;
+    padding: 26px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .head .logo {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: #fff;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .head .logo img {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+  .head h1 { font-size: 19px; font-weight: 600; }
+  .head p { font-size: 12px; opacity: .85; margin-top: 4px; }
+
+  .notice {
+    padding: 24px 28px 28px;
+    font-size: 15px;
+    line-height: 1.9;
+    color: #444;
+  }
+  .notice p { margin-bottom: 14px; }
+  .notice .box {
+    background: #fff7e6;
+    border: 1px solid #ffd591;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: #ad6800;
+    margin: 16px 0 22px;
+    line-height: 1.8;
+  }
+  .btn-wrap { text-align: center; margin: 6px 0; }
+  .btn {
+    display: inline-block;
+    background: #0087ff;
+    color: #fff;
+    text-decoration: none;
+    padding: 12px 44px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .btn:hover { background: #004593; }
+  .footer {
+    padding: 16px 28px;
+    border-top: 1px solid #eee;
+    font-size: 12px;
+    color: #bbb;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lang-bar">
+    <button id="btn-zh" class="active" onclick="setLang('zh')">中文</button>
+    <button id="btn-en" onclick="setLang('en')">English</button>
+  </div>
+
+  <div class="head">
+    <div class="logo"><img src="logo.jpg" alt="logo"></div>
+    <div>
+      <h1 class="i18n" data-zh="身份认证信息补录通知" data-en="Identity Authentication Update"></h1>
+      <p class="i18n" data-zh="重要通知" data-en="Important Notice"></p>
+    </div>
+  </div>
+
+  <div class="notice">
+    <p class="i18n" data-zh="尊敬的各位教职工：您好！我校身份认证系统即将进行升级维护，为保障升级后您的账号能够正常使用，请于本周内完成用户信息补录。" data-en="Dear faculty and staff: Our Identity Authentication system will soon undergo an upgrade. To ensure your account keeps working after the upgrade, please complete your information update within this week."></p>
+    <div class="box">
+      <strong class="i18n" data-zh="补录时间：" data-en="Deadline: "></strong><span class="i18n" data-zh="即日起至本周五 17:00" data-en="From now until Friday 17:00"></span><br>
+      <strong class="i18n" data-zh="补录方式：" data-en="How to update: "></strong><span class="i18n" data-zh="请点击下方按钮进入补录流程" data-en="Click the button below to start the update"></span>
+    </div>
+    <div class="btn-wrap">
+      <a class="btn i18n" href="login.html" data-zh="进入信息补录" data-en="Start Update"></a>
+    </div>
+  </div>
+
+  <div class="footer i18n" data-zh="信息补录系统" data-en="Information Update System"></div>
+</div>
+
+<script>
+  function setLang(lang) {
+    var els = document.querySelectorAll('.i18n');
+    els.forEach(function(el) {
+      var val = el.getAttribute('data-' + lang);
+      if (val !== null && val !== undefined) {
+        if (el.tagName === 'INPUT') { el.placeholder = val; }
+        else { el.innerHTML = val; }
+      }
+    });
+    document.getElementById('btn-zh').className = (lang === 'zh') ? 'active' : '';
+    document.getElementById('btn-en').className = (lang === 'en') ? 'active' : '';
+  }
+  // 根据浏览器语言自动切换：中文环境显示中文，否则显示英文
+  var lang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+  setLang(lang.indexOf('zh') === 0 ? 'zh' : 'en');
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信息安全演练提示</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    background: #eef1f5;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .wrap {
+    background: #fff;
+    width: 100%;
+    max-width: 520px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    overflow: hidden;
+  }
+  .lang-bar {
+    text-align: right;
+    padding: 12px 24px 12px;
+    background: #fff;
+  }
+  .lang-bar button {
+    border: 1px solid #0087ff;
+    background: #fff;
+    color: #0087ff;
+    border-radius: 4px;
+    padding: 0;
+    font-size: 13px;
+    cursor: pointer;
+    margin-left: 6px;
+    width: 72px;
+    height: 28px;
+    line-height: 26px;
+    white-space: nowrap;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  .lang-bar button.active { background: #0087ff; color: #fff; }
+
+  .head {
+    background: linear-gradient(135deg, #ff8c0f 0%, #ffb555 100%);
+    color: #fff;
+    padding: 26px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .head .icon {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .head .icon svg {
+    width: 30px;
+    height: 30px;
+    display: block;
+  }
+  .head h1 { font-size: 19px; font-weight: 600; }
+  .head p { font-size: 12px; opacity: .85; margin-top: 4px; }
+
+  .content {
+    padding: 28px 28px 32px;
+    font-size: 15px;
+    line-height: 1.9;
+    color: #444;
+  }
+  .content p { margin-bottom: 14px; }
+  .content .warn {
+    background: #fff1f0;
+    border: 1px solid #ffa39e;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: #cf1322;
+    margin: 16px 0;
+    line-height: 1.8;
+  }
+  .content .tips {
+    background: #f0f9ff;
+    border: 1px solid #91d5ff;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #0050b3;
+    line-height: 1.8;
+  }
+  .footer {
+    padding: 16px 28px;
+    border-top: 1px solid #eee;
+    font-size: 12px;
+    color: #bbb;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lang-bar">
+    <button id="btn-zh" class="active" onclick="setLang('zh')">中文</button>
+    <button id="btn-en" onclick="setLang('en')">English</button>
+  </div>
+
+  <div class="head">
+    <div class="icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L1 21h22L12 2z" fill="#ff8c0f"/><path d="M12 8.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="#fff"/></svg></div>
+    <div>
+      <h1 class="i18n" data-zh="信息安全演练提示" data-en="Security Drill Notice"></h1>
+      <p class="i18n" data-zh="请仔细阅读以下内容" data-en="Please read the following carefully"></p>
+    </div>
+  </div>
+
+  <div class="content">
+    <p class="i18n" data-zh="您好！您刚才访问的链接和页面，是学校组织的一次信息安全演练。" data-en="Hello! The link and page you just visited were part of a school security drill."></p>
+
+    <div class="warn i18n" data-zh="这是一封模拟的钓鱼邮件，目的是帮助大家提高识别钓鱼攻击的能力。您刚刚填写的账号信息仅用于本次演练统计，不会被真实记录或泄露，请您放心。" data-en="This was a simulated phishing email designed to help everyone improve their ability to recognize phishing attacks. The account information you just entered is used only for this drill and will not be recorded or leaked."></div>
+
+    <div class="tips i18n" data-zh="请记住以下防范要点：<br>1. 收到可疑邮件时，先核实发件人地址是否真实；<br>2. 不要轻易点击邮件中的链接，可先悬停查看真实网址；<br>3. 不要在不确认的页面上输入账号和密码；<br>4. 如有疑问，请及时联系信息技术部门核实。" data-en="Please remember these security tips:<br>1. When receiving a suspicious email, verify the sender's address first;<br>2. Do not click links in emails carelessly — hover to check the real URL first;<br>3. Do not enter your account and password on unverified pages;<br>4. If in doubt, contact the IT department to verify."></div>
+  </div>
+
+  <div class="footer i18n" data-zh="信息安全 · 人人有责" data-en="Information Security · Everyone's Responsibility"></div>
+</div>
+
+<script>
+  function setLang(lang) {
+    var els = document.querySelectorAll('.i18n');
+    els.forEach(function(el) {
+      var val = el.getAttribute('data-' + lang);
+      if (val !== null && val !== undefined) {
+        if (el.tagName === 'INPUT') { el.placeholder = val; }
+        else { el.innerHTML = val; }
+      }
+    });
+    document.getElementById('btn-zh').className = (lang === 'zh') ? 'active' : '';
+    document.getElementById('btn-en').className = (lang === 'en') ? 'active' : '';
+  }
+  // 根据浏览器语言自动切换：中文环境显示中文，否则显示英文
+  var lang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+  setLang(lang.indexOf('zh') === 0 ? 'zh' : 'en');
+</script>
+</body>
+</html>

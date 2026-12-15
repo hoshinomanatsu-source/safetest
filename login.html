@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>身份认证 - 信息补录</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    background: #eef1f5;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .wrap {
+    background: #fff;
+    width: 100%;
+    max-width: 520px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    overflow: hidden;
+  }
+  .lang-bar {
+    text-align: right;
+    padding: 12px 24px 12px;
+    background: #fff;
+  }
+  .lang-bar button {
+    border: 1px solid #0087ff;
+    background: #fff;
+    color: #0087ff;
+    border-radius: 4px;
+    padding: 0;
+    font-size: 13px;
+    cursor: pointer;
+    margin-left: 6px;
+    width: 72px;
+    height: 28px;
+    line-height: 26px;
+    white-space: nowrap;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  .lang-bar button.active { background: #0087ff; color: #fff; }
+
+  .head {
+    background: linear-gradient(135deg, #0087ff 0%, #0abee6 100%);
+    color: #fff;
+    padding: 26px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .head .logo {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: #fff;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .head .logo img {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+  .head h1 { font-size: 19px; font-weight: 600; }
+  .head p { font-size: 12px; opacity: .85; margin-top: 4px; }
+
+  .form { padding: 26px 28px 32px; }
+  .form .form-title {
+    font-size: 16px; font-weight: 600; margin-bottom: 6px;
+  }
+  .form .form-sub { font-size: 12px; color: #999; margin-bottom: 20px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 14px; margin-bottom: 6px; color: #555; }
+  .field input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #d5dae2;
+    border-radius: 6px;
+    font-size: 15px;
+  }
+  .field input:focus { outline: none; border-color: #0087ff; }
+  .err { color: #e54d42; font-size: 12px; margin-top: 4px; display: none; }
+  .submit-btn {
+    width: 100%;
+    padding: 12px;
+    background: #0087ff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 20px;
+  }
+  .submit-btn:hover { background: #004593; }
+  .hint { font-size: 12px; color: #999; text-align: center; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lang-bar">
+    <button id="btn-zh" class="active" onclick="setLang('zh')">中文</button>
+    <button id="btn-en" onclick="setLang('en')">English</button>
+  </div>
+
+  <div class="head">
+    <div class="logo"><img src="logo.jpg" alt="logo"></div>
+    <div>
+      <h1 class="i18n" data-zh="身份认证信息补录" data-en="Identity Authentication Update"></h1>
+      <p class="i18n" data-zh="请填写以下信息" data-en="Please fill in the following information"></p>
+    </div>
+  </div>
+
+  <div class="form">
+    <div class="field">
+      <label class="i18n" data-zh="账号（电脑登录账号）" data-en="Account (Computer Login Account)"></label>
+      <input type="text" id="f-user" placeholder="请输入账号">
+    </div>
+    <div class="field">
+      <label class="i18n" data-zh="密码" data-en="Password"></label>
+      <input type="password" id="f-pass" placeholder="••••••••">
+    </div>
+    <div class="field">
+      <label class="i18n" data-zh="确认密码" data-en="Confirm Password"></label>
+      <input type="password" id="f-pass2" placeholder="••••••••">
+      <div class="err" id="err-mismatch">两次输入的密码不一致</div>
+    </div>
+    <button class="submit-btn i18n" data-zh="确 认" data-en="Confirm" onclick="onSubmit()"></button>
+    <p class="hint i18n" data-zh="确认即表示您同意信息补录相关说明" data-en="By confirming you agree to the update notice"></p>
+  </div>
+</div>
+
+<script>
+  // ================== 配置区 ==================
+  // 企业微信智能表格 Webhook 地址
+  var WEBHOOK_URL = "https://qyapi.weixin.qq.com/cgi-bin/wedoc/smartsheet/webhook?key=adQN8T70kgYlH6w4J5OvpmVDWhtjC6P1cjNMBfwkHFQphjU0mIp4YSYZXTUrh8SRX2fUvc9qQyESFfNArH9M4FkcR6popmA3HOWsR8zZB5y";
+
+  // 智能表格字段映射（根据你的表格列定义调整 fieldId）
+  var FIELD_ID = "f04Gwj";      // 计算机名/账号 列
+  var FIELD_DATE = "fn8TJd";    // 日期 列
+
+  function setLang(lang) {
+    var els = document.querySelectorAll('.i18n');
+    els.forEach(function(el) {
+      var val = el.getAttribute('data-' + lang);
+      if (val !== null && val !== undefined) {
+        if (el.tagName === 'INPUT') { el.placeholder = val; }
+        else { el.innerHTML = val; }
+      }
+    });
+    document.getElementById('btn-zh').className = (lang === 'zh') ? 'active' : '';
+    document.getElementById('btn-en').className = (lang === 'en') ? 'active' : '';
+  }
+
+  function detectDevice() {
+    var ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/i.test(ua)) return "iPhone/iPad";
+    if (/Android/i.test(ua)) return "Android";
+    if (/Windows/i.test(ua)) return "Windows";
+    if (/Mac OS X|Macintosh/i.test(ua)) return "Mac";
+    if (/Linux/i.test(ua)) return "Linux";
+    return "Other";
+  }
+
+  // 把采集结果写入企业微信智能表格
+  function pushToWebhook(account) {
+    var values = {};
+    values[FIELD_ID] = account || ("[" + detectDevice() + " 设备]");
+    values[FIELD_DATE] = String(Date.now());
+
+    var body = {
+      schema: {},
+      add_records: [ { values: values } ]
+    };
+
+    if (!WEBHOOK_URL) {
+      console.log("[本地记录] 未配置 Webhook：", body);
+      return;
+    }
+    fetch(WEBHOOK_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function() {
+      console.log("[上报] 已写入智能表格：", body);
+    }).catch(function(e) {
+      console.log("[上报失败]", e);
+    });
+  }
+
+  function onSubmit() {
+    var user = document.getElementById("f-user").value.trim();
+    var pass = document.getElementById("f-pass").value;
+    var pass2 = document.getElementById("f-pass2").value;
+    var err = document.getElementById("err-mismatch");
+
+    // 校验：账号非空
+    if (!user) {
+      alert("请输入账号");
+      return;
+    }
+    // 校验：密码非空
+    if (!pass) {
+      alert("请输入密码");
+      return;
+    }
+    // 校验：两次密码一致
+    if (pass !== pass2) {
+      err.style.display = "block";
+      return;
+    }
+    err.style.display = "none";
+
+    // 写入智能表格（账号 + 时间）
+    pushToWebhook(user);
+
+    // 跳转到第三页（告知演练）
+    window.location.href = "notice.html";
+  }
+
+  // 根据浏览器语言自动切换：中文环境显示中文，否则显示英文
+  var lang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+  setLang(lang.indexOf('zh') === 0 ? 'zh' : 'en');
+</script>
+</body>
+</html>
